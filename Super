@@ -1,0 +1,201 @@
+-- SUPER AUTO CLICK ATTACK 120
+-- LocalScript - StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SuperAutoAttack120"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(270,200)
+frame.Position = UDim2.new(.5,-135,.5,-100)
+frame.BackgroundColor3 = Color3.fromRGB(22,22,22)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Parent = gui
+
+Instance.new("UICorner",frame).CornerRadius = UDim.new(0,10)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,38)
+title.BackgroundTransparency = 1
+title.Text = "⚡ SUPER AUTO ATTACK"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextSize = 17
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.new(1,-20,0,38)
+toggle.Position = UDim2.fromOffset(10,42)
+toggle.Text = "AUTO ATTACK: OFF"
+toggle.TextColor3 = Color3.new(1,1,1)
+toggle.TextSize = 14
+toggle.Font = Enum.Font.GothamBold
+toggle.BackgroundColor3 = Color3.fromRGB(75,75,75)
+toggle.Parent = frame
+
+Instance.new("UICorner",toggle).CornerRadius = UDim.new(0,7)
+
+local bar = Instance.new("Frame")
+bar.Size = UDim2.new(1,-30,0,8)
+bar.Position = UDim2.fromOffset(15,94)
+bar.BackgroundColor3 = Color3.fromRGB(65,65,65)
+bar.Parent = frame
+
+local fill = Instance.new("Frame")
+fill.Size = UDim2.new(.25,0,1,0)
+fill.BackgroundColor3 = Color3.fromRGB(0,170,255)
+fill.Parent = bar
+
+local speedText = Instance.new("TextLabel")
+speedText.Size = UDim2.new(1,0,0,25)
+speedText.Position = UDim2.fromOffset(0,108)
+speedText.BackgroundTransparency = 1
+speedText.Text = "Speed: 30 / sec"
+speedText.TextColor3 = Color3.new(1,1,1)
+speedText.TextSize = 14
+speedText.Parent = frame
+
+local maxButton = Instance.new("TextButton")
+maxButton.Size = UDim2.new(1,-20,0,38)
+maxButton.Position = UDim2.fromOffset(10,150)
+maxButton.Text = "⚡ MAX SPEED 120"
+maxButton.TextColor3 = Color3.new(1,1,1)
+maxButton.TextSize = 14
+maxButton.Font = Enum.Font.GothamBold
+maxButton.BackgroundColor3 = Color3.fromRGB(170,55,55)
+maxButton.Parent = frame
+
+Instance.new("UICorner",maxButton).CornerRadius = UDim.new(0,7)
+
+local enabled = false
+local speed = 30
+local draggingSlider = false
+
+local function setSpeed(v)
+	speed = math.clamp(math.floor(v + .5),1,120)
+	fill.Size = UDim2.new(speed / 120,0,1,0)
+	speedText.Text = "Speed: "..speed.." / sec"
+end
+
+toggle.MouseButton1Click:Connect(function()
+	enabled = not enabled
+
+	if enabled then
+		toggle.Text = "AUTO ATTACK: ON"
+		toggle.BackgroundColor3 = Color3.fromRGB(40,150,70)
+	else
+		toggle.Text = "AUTO ATTACK: OFF"
+		toggle.BackgroundColor3 = Color3.fromRGB(75,75,75)
+	end
+end)
+
+maxButton.MouseButton1Click:Connect(function()
+	setSpeed(120)
+end)
+
+local function updateSlider(x)
+	local p = math.clamp(
+		(x-bar.AbsolutePosition.X)/bar.AbsoluteSize.X,
+		0,1
+	)
+	setSpeed(p*120)
+end
+
+bar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+		draggingSlider = true
+		updateSlider(input.Position.X)
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if draggingSlider and (
+		input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch
+	) then
+		updateSlider(input.Position.X)
+	end
+end)
+
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+		draggingSlider = false
+	end
+end)
+
+-- AUTO ATTACK
+local accumulator = 0
+
+RunService.Heartbeat:Connect(function(dt)
+	if not enabled then
+		accumulator = 0
+		return
+	end
+
+	accumulator += dt * speed
+
+	if accumulator >= 1 then
+		local character = player.Character
+		local tool = character and character:FindFirstChildOfClass("Tool")
+
+		if tool then
+			local count = math.min(math.floor(accumulator),6)
+
+			for _ = 1,count do
+				tool:Activate()
+			end
+
+			accumulator -= count
+		else
+			accumulator = 0
+		end
+	end
+end)
+
+-- DRAG MENU
+local draggingMenu = false
+local dragStart
+local startPos
+
+title.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+		draggingMenu = true
+		dragStart = input.Position
+		startPos = frame.Position
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if not draggingMenu then return end
+
+	if input.UserInputType == Enum.UserInputType.MouseMovement
+	or input.UserInputType == Enum.UserInputType.Touch then
+
+		local delta = input.Position - dragStart
+
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+		draggingMenu = false
+	end
+end)
